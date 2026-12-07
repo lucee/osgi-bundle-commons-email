@@ -1,28 +1,36 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <groupId>org.lucee</groupId>
-  <artifactId>commons-email</artifactId>
-  <version>1.4.0</version>
-  <name>Apache Commons Email</name>
+  <artifactId>commons-email-all</artifactId>
+  <version>1.6.1</version>
+  <name>commons-email-all</name>
   <packaging>bundle</packaging>
 
-  <description>OSGi Version of Apache Commons Email</description>
-  <url>http://maven.lucee.org/commons-email/</url>
+  <description>Consolidated OSGi Bundle: Apache Commons Email 1.6.0 with Jakarta Mail 1.6.8 and Jakarta Activation 1.2.1</description>
+  <url>http://maven.lucee.org/commons-email-all/</url>
 
-  <!-- same license as the original jar -->
   <licenses>
-
     <license>
       <name>Apache License, Version 2.0</name>
       <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
       <distribution>repo</distribution>
-      <comments>A business-friendly OSS license</comments>
+      <comments>Apache Commons Email</comments>
     </license>
-
+    <license>
+      <name>Eclipse Distribution License - v 1.0</name>
+      <url>https://www.eclipse.org/org/documents/edl-v10.php</url>
+      <distribution>repo</distribution>
+      <comments>Jakarta Mail and Jakarta Activation</comments>
+    </license>
+    <license>
+      <name>Eclipse Public License - v 2.0</name>
+      <url>https://www.eclipse.org/legal/epl-2.0/</url>
+      <distribution>repo</distribution>
+      <comments>Jakarta Mail</comments>
+    </license>
   </licenses>
 
   <developers>
-
     <developer>
       <id>micstriit</id>
       <name>Michael Offner</name>
@@ -35,27 +43,24 @@
       </roles>
       <timezone>+1</timezone>
     </developer>
-
   </developers>
 
   <build>
     <plugins>
-      <plugin>
-      <groupId>org.sonatype.plugins</groupId>
-      <artifactId>nexus-staging-maven-plugin</artifactId>
-      <version>1.6.3</version>
+    <plugin>
+      <groupId>org.sonatype.central</groupId>
+      <artifactId>central-publishing-maven-plugin</artifactId>
+      <version>0.8.0</version>
       <extensions>true</extensions>
       <configuration>
-        <serverId>ossrh</serverId>
-        <nexusUrl>https://oss.sonatype.org/</nexusUrl>
-        <autoReleaseAfterClose>true</autoReleaseAfterClose>
+        <publishingServerId>ossrh</publishingServerId>
+        <autoPublish>true</autoPublish>
       </configuration>
     </plugin>
-
     <plugin>
       <groupId>org.apache.maven.plugins</groupId>
       <artifactId>maven-gpg-plugin</artifactId>
-      <version>1.5</version>
+      <version>3.0.1</version>
       <executions>
         <execution>
           <id>sign-artifacts</id>
@@ -93,12 +98,31 @@
              <configuration>
                <artifactItems>
                  <artifactItem>
-                   <groupId>org.apache.commons</groupId>
-                    <artifactId>commons-email</artifactId>
-                    <version>1.4</version>
+                   <groupId>com.sun.activation</groupId>
+                   <artifactId>jakarta.activation</artifactId>
+                   <version>1.2.1</version>
                    <type>jar</type>
                    <overWrite>false</overWrite>
                    <outputDirectory>${project.build.directory}/classes</outputDirectory>
+                   <includes>**/*</includes>
+                 </artifactItem>
+                 <artifactItem>
+                   <groupId>com.sun.mail</groupId>
+                   <artifactId>jakarta.mail</artifactId>
+                   <version>1.6.8</version>
+                   <type>jar</type>
+                   <overWrite>false</overWrite>
+                   <outputDirectory>${project.build.directory}/classes</outputDirectory>
+                   <includes>**/*</includes>
+                 </artifactItem>
+                 <artifactItem>
+                   <groupId>org.apache.commons</groupId>
+                   <artifactId>commons-email</artifactId>
+                   <version>1.6.0</version>
+                   <type>jar</type>
+                   <overWrite>false</overWrite>
+                   <outputDirectory>${project.build.directory}/classes</outputDirectory>
+                   <includes>**/*</includes>
                  </artifactItem>
                </artifactItems>
                <overWriteReleases>true</overWriteReleases>
@@ -111,46 +135,38 @@
       <plugin>
         <groupId>org.apache.felix</groupId>
         <artifactId>maven-bundle-plugin</artifactId>
-        <version>3.0.1</version>
+        <version>5.1.9</version>
         <configuration>
           <unpackBundle>true</unpackBundle>
           <instructions>
-            <Bundle-Name>org.lucee.commons.email</Bundle-Name>
-            <Bundle-SymbolicName>org.lucee.commons.email</Bundle-SymbolicName>
-            <Bundle-Description>OSGI version of jar ${project.name}</Bundle-Description>
-            <Export-Package>*</Export-Package>
-            <Require-Bundle>javax.mail.activation;bundle-version=1.4.7.0002L</Require-Bundle>
-            <!-- <Require-Bundle-Fragment></Require-Bundle-Fragment> -->
-            <!-- <Import-Package>*</Import-Package> -->
-            <!-- <DynamicImport-Package>*</DynamicImport-Package> -->
-            <!-- <Fragment-Host></Fragment-Host> -->
+            <Bundle-Name>org.lucee.commons-email-all</Bundle-Name>
+            <Bundle-SymbolicName>org.lucee.commons-email-all</Bundle-SymbolicName>
+            <Bundle-Description>Consolidated OSGi Bundle: Apache Commons Email with Jakarta Mail &amp; Activation Integration</Bundle-Description>
+            <Bundle-Vendor>The Apache Software Foundation</Bundle-Vendor>
+            <Bundle-License>https://www.apache.org/licenses/LICENSE-2.0.txt</Bundle-License>
+            <Bundle-DocURL>https://commons.apache.org/proper/commons-email/</Bundle-DocURL>
+            <Automatic-Module-Name>org.apache.commons.mail</Automatic-Module-Name>
+            <Include-Resource>
+                {maven-resources},
+                @${project.build.directory}/classes
+            </Include-Resource>
+            <Export-Package>com.sun.activation.registries,com.sun.activation.viewers,com.sun.mail.handlers,com.sun.mail.iap,com.sun.mail.imap,com.sun.mail.imap.protocol,com.sun.mail.pop3,com.sun.mail.smtp,com.sun.mail.util,com.sun.mail.util.logging,javax.activation,javax.mail,javax.mail.event,javax.mail.internet,javax.mail.search,javax.mail.util,org.apache.commons.mail,org.apache.commons.mail.activation,org.apache.commons.mail.resolver</Export-Package>
+            <Import-Package>com.sun.activation.registries,com.sun.activation.viewers,com.sun.mail.iap,com.sun.mail.imap,com.sun.mail.util,javax.activation,javax.crypto,javax.crypto.spec,javax.mail,javax.mail.event,javax.mail.internet,javax.mail.search,javax.mail.util,javax.net,javax.net.ssl,javax.security.auth.callback,javax.security.auth.x500,javax.security.sasl;resolution:=optional,javax.xml.transform,javax.xml.transform.stream</Import-Package>
+            <Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version=1.8))"</Require-Capability>
+            <Multi-Release>true</Multi-Release>
+            <_nouses>true</_nouses>
           </instructions>
         </configuration>
         <extensions>true</extensions>
       </plugin>
 
-
     </plugins>
   </build>
-  
-
 
   <scm>
     <url>https://github.com/lucee/osgi-bundle-commons-email</url>
     <connection>scm:git:git://github.com/lucee/osgi-bundle-commons-email.git</connection>
     <developerConnection>scm:git:git@github.com:lucee/osgi-bundle-commons-email.git</developerConnection>
-    <tag>Apache Commons Email OSGi library</tag>
+    <tag>commons-email-all OSGi library</tag>
   </scm>
-
-  <distributionManagement>
-    <repository>
-    <id>ossrh</id>
-    <url>https://oss.sonatype.org/service/local/staging/deploy/maven2/</url>
-  </repository>
-    <snapshotRepository>
-      <id>ossrh</id>
-      <url>https://oss.sonatype.org/content/repositories/snapshots</url>
-    </snapshotRepository>
-  </distributionManagement>
-
 </project>
